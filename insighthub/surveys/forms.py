@@ -15,7 +15,7 @@ class SurveyForm(forms.ModelForm):
             'expiration_date': 'Expiration date',
         }
 
-        help_text = {
+        help_texts = {
             'title': 'Enter a descriptive title for the survey.',
             'description': 'Briefly describe the purpose of the survey.',
             'topic': 'Select the topic that this survey belongs to.',
@@ -73,7 +73,7 @@ class QuestionForm(forms.ModelForm):
             'order': 'Display order',
         }
 
-        help_text = {
+        help_texts = {
             'text': 'Enter the question that will be shown to participants.',
             'question_type': 'Select the type of question (text, single choice, or multiple choice).',
             'is_required': 'Indicate whether this question is required to be answered.',

@@ -5,6 +5,7 @@ from django.utils import timezone
 from catalogue.models import Topic
 from .models import Survey, Question, Choice
 from django.urls import reverse
+from .forms import SurveyForm, QuestionForm
 
 
 class SurveyViewTests(TestCase):
@@ -148,6 +149,60 @@ class SurveyViewTests(TestCase):
         self.assertEqual(response.status_code, 200)  # Form re-rendered with errors
         self.assertFalse(Survey.objects.filter(title='Past Survey').exists())
         self.assertContains(response, "The launch date cannot be in the past.")
+
+
+    def test_survey_detail_displays_created_date(self):
+        response = self.client.get(
+            reverse(
+                'surveys:survey-detail', kwargs={'pk': self.survey.pk},
+            )
+        )
+
+        self.assertContains(response, self.survey.created_at.strftime('%d %b %Y'))
+
+
+    def test_survey_detail_displays_required_questions(self):
+        question = Question.objects.create(
+            survey=self.survey,
+            text="This is a required test question.",
+            question_type=Question.TEXT,
+            is_required=True,
+            order=1,
+        )
+
+        response = self.client.get(
+            reverse(
+                'surveys:survey-detail', kwargs={'pk': self.survey.pk},
+            )
+        )
+
+        self.assertContains(response, question.text)
+        self.assertContains(response, "Required")  # Check if the required label is displayed
+
+
+    def test_survey_detail_does_not_display_required_for_optional_questions(self):
+        question = Question.objects.create(
+            survey=self.survey,
+            text="This is an optional test question.",
+            question_type=Question.TEXT,
+            is_required=False,
+            order=1,
+        )
+
+        response = self.client.get(
+            reverse(
+                'surveys:survey-detail', kwargs={'pk': self.survey.pk},
+            )
+        )
+
+        self.assertContains(response, question.text)
+        self.assertNotContains(response, "Required")  # Check that the required label is not displayed for optional questions
+
+
+    def test_survey_form_has_help_text(self):
+        form = SurveyForm()
+
+        self.assertTrue(form.fields['title'].help_text)
 
 
 class QuestionViewTests(TestCase):
@@ -336,3 +391,9 @@ class QuestionViewTests(TestCase):
             response,
             reverse("surveys:survey-list"),
         )
+
+
+    def test_question_form_has_help_text(self):
+        form = QuestionForm()
+
+        self.assertTrue(form.fields['text'].help_text)

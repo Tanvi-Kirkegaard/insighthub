@@ -24,7 +24,7 @@
 
      <p>
         <strong>Created:</strong>
-        {{ survey.create_date|date:"d M Y" }}
+        {{ survey.created_at|date:"d M Y" }}
     </p>
 
     <h2>Questions</h2>
@@ -42,14 +42,11 @@
                 Type: {{ question.get_question_type_display }}
             </p>
 
-            <p>
-                Required:
-                {%  if question.required %}
-                    Yes
-                {% else %}
-                    No
-                {% endif %}
-            </p>
+            {% if question.is_required %}
+                <p>
+                    <span>Required</span>
+                </p>
+            {% endif %}
 
             <a href="{% url 'surveys:question-update' question.pk %}">
                 Edit question
