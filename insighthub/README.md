@@ -162,6 +162,17 @@ InsightHub is built with:
 
 SQLite keeps the application lightweight and allows it to run locally without requiring a separate database server.
 
+## Prerequisites
+
+Before setting up InsightHub, install:
+
+- Python 3.13.3 (tested version)
+- Git
+- `pip`
+- Python's built-in `venv` module
+
+No separate database installation is required because InsightHub uses SQLite.
+
 ## Installation and local setup
 
 Clone the repository:

@@ -1,0 +1,5 @@
+asgiref==3.12.1
+Django==6.1.1
+setuptools @ file:///C:/Users/Tanvi/AppData/Local/Programs/PyCharm/plugins/python-ce/helpers/setuptools-75.3.4-py3-none-any.whl#sha256=2dd50a7f42dddfa1d02a36f275dbe716f38ed250224f609d35fb60a09593d93e
+sqlparse==0.6.0
+tzdata==2026.4
