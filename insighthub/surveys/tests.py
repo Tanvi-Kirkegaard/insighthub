@@ -397,3 +397,39 @@ class QuestionViewTests(TestCase):
         form = QuestionForm()
 
         self.assertTrue(form.fields['text'].help_text)
+
+
+
+class QuestionFormTests(TestCase):
+
+    def test_question_rejects_choices(self) -> None:
+        topic = Topic.objects.create(title="Test Topic")
+
+        survey = Survey.objects.create(
+            title="Test Survey",
+            topic=topic,
+            launch_date=date.today(),
+            expiration_date=date.today() + timedelta(days=7)
+        )
+
+        choice = Choice.objects.create(text="Satisfied")
+
+        form = QuestionForm(data={
+            "survey": survey.pk,
+            "text": "How satisfied are you with this survey?",
+            "question_type": Question.TEXT,
+            "choices": [choice.pk],
+            "is_required": True,
+            "order": 1,
+        })
+
+        self.assertFalse(form.is_valid())
+        self.assertIn(
+            "Text questions cannot have answer choices.",
+            form.errors["choices"],
+        )
+
+
+
+
+

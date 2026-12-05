@@ -103,6 +103,26 @@ class QuestionForm(forms.ModelForm):
 
         return text
 
+    def clean(self):
+        cleaned_data = super().clean()
+        question_type = cleaned_data.get('question_type')
+        choices = cleaned_data.get('choices')
+
+        if question_type == Question.TEXT and choices:
+            self.add_error("choices", "Text questions cannot have answer choices.")
+
+        elif question_type in (
+            Question.SINGLE_CHOICE,
+            Question.MULTIPLE_CHOICE
+        ):
+            if choices is not None and len(choices) < 2:
+                self.add_error(
+                    "choices",
+                    "Choice questions require at least two answer choices.",
+              )
+
+        return cleaned_data
+
 
 class ChoiceForm(forms.ModelForm):
     class Meta:
