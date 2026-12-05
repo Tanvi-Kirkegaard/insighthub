@@ -1,9 +1,12 @@
+from django.db.models import Model
 from django.views.generic import ListView, CreateView, DetailView, UpdateView, DeleteView
 
 from catalogue.models import Topic
 from .models import Survey, Question, Choice
 from .forms import SurveyForm, QuestionForm, ChoiceForm
-from django.urls import reverse_lazy
+from django.urls import reverse_lazy, reverse
+from django.shortcuts import get_object_or_404
+
 
 class SurveyListView(ListView):
     model = Survey
@@ -65,6 +68,19 @@ class QuestionCreateView(CreateView):
     form_class = QuestionForm
     template_name = 'surveys/question_form.html'
     success_url = reverse_lazy('surveys:survey-list')
+
+    def get_form(self, form_class=None):
+        form = super().get_form(form_class)
+        form.fields.pop("survey", None)  # Remove the survey field from the form
+        return form
+
+    def form_valid(self, form):
+        # Set the survey instance based on the URL parameter
+        form.instance.survey = get_object_or_404(Survey, pk=self.kwargs['survey_pk'])
+        return super().form_valid(form)
+
+    def get_success_url(self):
+        return reverse('surveys:survey-detail', kwargs={'pk': self.object.survey.pk})
 
 class QuestionUpdateView(UpdateView):
     model = Question

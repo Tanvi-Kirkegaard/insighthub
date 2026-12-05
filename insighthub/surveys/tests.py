@@ -389,7 +389,7 @@ class QuestionViewTests(TestCase):
         self.assertIn(choice_two, question.choices.all())
         self.assertRedirects(
             response,
-            reverse("surveys:survey-list"),
+            reverse("surveys:survey-detail", kwargs={'pk': self.survey.pk}),
         )
 
 
