@@ -1,7 +1,9 @@
 from django.test import TestCase
 from django.urls import reverse
 
-from.models import Topic
+from .models import Topic
+from datetime import date, timedelta
+from surveys.models import Survey
 
 class TopicViewTests(TestCase):
     def setUp(self):
@@ -76,3 +78,28 @@ class TopicViewTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(self.topic.title, "Test Topic")  # Ensure the title hasn't changed
         self.assertContains(response, "A topic with this title already exists.")
+
+
+    def test_topic_with_survey_cannot_be_deleted(self):
+        Survey.objects.create(
+            title="Protected Survey",
+            description="Test survey",
+            topic=self.topic,
+            launch_date=date.today(),
+            expiration_date=date.today() + timedelta(days=7)
+        )
+
+        response = self.client.post(
+            reverse(
+                "catalogue:topic-delete",
+                kwargs={"pk": self.topic.pk},
+            ),
+            follow=True,
+        )
+
+        self.assertContains(
+            response,
+            "This topic cannot be deleted because it has related surveys.",
+        )
+
+        self.assertTrue(Topic.objects.filter(pk=self.topic.id).exists())

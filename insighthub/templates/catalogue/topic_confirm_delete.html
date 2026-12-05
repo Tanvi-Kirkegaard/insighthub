@@ -6,17 +6,40 @@
 
 {% block content %}
     <h1>Delete Topic</h1>
-    <p>
-        Are you sure you want to delete "{{ topic.title }}"?
-    </p>
 
-    <form method="post">
-        {% csrf_token %}
-        <button class="btn-danger" type="submit">Delete Topic</button>
-    </form>
+    {% if dependent_surveys %}
+        <p>
+            This topic cannot be deleted because it is currently used by the following surveys:
+        </p>
 
-    <a href="{% url 'catalogue:topic-detail' topic.pk %}">
-        Cancel
-    </a>
+        <ul>
+            {% for survey in dependent_surveys %}
+                <li>
+                    <a href="{% url 'surveys:survey-detail' survey.pk %}">
+                        {{ survey.title }}
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+
+        <p>
+            Delete these surveys or assign them to another topic before deleting this topic.
+        </p>
+
+    {% else %}
+
+        <p>
+            Are you sure you want to delete "{{ topic.title }}"?
+        </p>
+
+        <form method="post">
+            {% csrf_token %}
+            <button class="btn-danger" type="submit">Delete Topic</button>
+        </form>
+
+        <a href="{% url 'catalogue:topic-detail' topic.pk %}">
+            Cancel
+        </a>
+    {% endif %}
 
 {% endblock %}
