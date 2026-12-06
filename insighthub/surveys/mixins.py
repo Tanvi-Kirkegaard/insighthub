@@ -1,7 +1,9 @@
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import PermissionDenied
 from django.shortcuts import get_object_or_404
+
 from .models import Survey
+
 
 class SurveyOwnerOrManagerMixin(LoginRequiredMixin):
 
@@ -51,9 +53,14 @@ class QuestionOwnerOrManagerMixin(LoginRequiredMixin):
             name="Survey Managers"
         ).exists()
 
+        is_collaborator = survey.collaborators.filter(
+            pk=request.user.pk
+        ).exists()
+
         if not (
             is_owner
             or is_manager
+            or is_collaborator
             or request.user.is_superuser
         ):
             raise PermissionDenied

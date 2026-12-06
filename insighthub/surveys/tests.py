@@ -656,6 +656,11 @@ class QuestionPermissionTests(TestCase):
             password="StrongTestPassword123!",
         )
 
+        self.collaborator = User.objects.create_user(
+            username="question_collaborator",
+            password="StrongTestPassword123!",
+        )
+
         manager_group = Group.objects.create(
             name="Survey Managers"
         )
@@ -674,6 +679,8 @@ class QuestionPermissionTests(TestCase):
                 timezone.localdate() + timedelta(days=7)
             ),
         )
+
+        self.survey.collaborators.add(self.collaborator)
 
         self.question = Question.objects.create(
             survey=self.survey,
@@ -696,6 +703,16 @@ class QuestionPermissionTests(TestCase):
         self.delete_url = reverse(
             "surveys:question-delete",
             kwargs={"pk": self.question.pk},
+        )
+
+        self.survey_update_url = reverse(
+            "surveys:survey-update",
+            kwargs={"pk": self.survey.pk},
+        )
+
+        self.survey_delete_url = reverse(
+            "surveys:survey-delete",
+            kwargs={"pk": self.survey.pk},
         )
 
     def test_anonymous_cannot_manage_questions(self):
@@ -821,3 +838,33 @@ class QuestionPermissionTests(TestCase):
             ).exists()
         )
 
+    def test_collaborator_can_manage_questions(self):
+        self.client.force_login(self.collaborator)
+
+        for url in (
+            self.create_url,
+            self.update_url,
+            self.delete_url,
+        ):
+            with self.subTest(url=url):
+                response = self.client.get(url)
+
+                self.assertEqual(response.status_code, 200)
+
+    def test_collaborator_cannot_edit_survey(self):
+        self.client.force_login(self.collaborator)
+
+        response = self.client.get(
+            self.survey_update_url
+        )
+
+        self.assertEqual(response.status_code, 403)
+
+    def test_collaborator_cannot_delete_survey(self):
+        self.client.force_login(self.collaborator)
+
+        response = self.client.get(
+            self.survey_delete_url
+        )
+
+        self.assertEqual(response.status_code, 403)
