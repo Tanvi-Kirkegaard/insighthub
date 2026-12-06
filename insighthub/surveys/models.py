@@ -1,5 +1,6 @@
 from django.db import models
 from catalogue.models import Topic
+from django.conf import settings
 
 class Survey(models.Model):
     title = models.CharField(max_length=200)
@@ -8,6 +9,14 @@ class Survey(models.Model):
         Topic,
         on_delete=models.PROTECT,
         related_name='surveys'
+    )
+
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="owned_surveys",
+        null=True,
+        blank=True,
     )
 
     launch_date = models.DateField()

@@ -6,6 +6,8 @@ from .models import Survey, Question, Choice
 from .forms import SurveyForm, QuestionForm, ChoiceForm
 from django.urls import reverse_lazy, reverse
 from django.shortcuts import get_object_or_404
+from django.contrib.auth.mixins import (LoginRequiredMixin, PermissionRequiredMixin)
+from .mixins import SurveyOwnerOrManagerMixin
 
 
 class SurveyListView(ListView):
@@ -39,24 +41,34 @@ class SurveyListView(ListView):
         return context
 
 
-class SurveyCreateView(CreateView):
+class SurveyCreateView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    CreateView,
+):
     model = Survey
     form_class = SurveyForm
-    template_name = 'surveys/survey_form.html'
-    success_url = reverse_lazy('surveys:survey-list')
+    template_name = "surveys/survey_form.html"
+    success_url = reverse_lazy("surveys:survey-list")
+    permission_required = "surveys.add_survey"
+    raise_exception = False
+
+    def form_valid(self, form):
+        form.instance.owner = self.request.user
+        return super().form_valid(form)
 
 class SurveyDetailView(DetailView):
     model = Survey
     template_name = 'surveys/survey_detail.html'
     context_object_name = 'survey'
 
-class SurveyUpdateView(UpdateView):
+class SurveyUpdateView(SurveyOwnerOrManagerMixin, UpdateView):
     model = Survey
     form_class = SurveyForm
     template_name = 'surveys/survey_form.html'
     success_url = reverse_lazy('surveys:survey-list')
 
-class SurveyDeleteView(DeleteView):
+class SurveyDeleteView(SurveyOwnerOrManagerMixin, DeleteView):
     model = Survey
     template_name = 'surveys/survey_confirm_delete.html'
     context_object_name = 'survey'
