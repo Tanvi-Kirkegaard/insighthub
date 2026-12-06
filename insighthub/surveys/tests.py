@@ -292,6 +292,12 @@ class SurveyViewTests(TestCase):
 class QuestionViewTests(TestCase):
 
     def setUp(self):
+        # Authenticate the owner for Question CRUD tests.
+        self.user = User.objects.create_user(
+            username="questionowner",
+            password="StrongTestPassword123!",
+        )
+
         self.topic = Topic.objects.create(
             title='Test Topic',
             description='Test Description',
@@ -301,9 +307,12 @@ class QuestionViewTests(TestCase):
             title='Test Survey',
             description='Test Survey Description',
             topic=self.topic,
+            owner=self.user,
             launch_date=date.today(),
             expiration_date=date.today() + timedelta(days=7),
         )
+
+        self.client.force_login(self.user)
 
     def test_question_creation(self):
         response = self.client.post(
@@ -627,3 +636,188 @@ class SurveyPermissionTests(TestCase):
         response = self.client.get(self.delete_url)
 
         self.assertEqual(response.status_code, 200)
+
+
+class QuestionPermissionTests(TestCase):
+
+    def setUp(self):
+        self.owner = User.objects.create_user(
+            username="question_owner",
+            password="StrongTestPassword123!",
+        )
+
+        self.other_user = User.objects.create_user(
+            username="question_other",
+            password="StrongTestPassword123!",
+        )
+
+        self.manager = User.objects.create_user(
+            username="question_manager",
+            password="StrongTestPassword123!",
+        )
+
+        manager_group = Group.objects.create(
+            name="Survey Managers"
+        )
+        self.manager.groups.add(manager_group)
+
+        self.topic = Topic.objects.create(
+            title="Question Permission Topic"
+        )
+
+        self.survey = Survey.objects.create(
+            title="Question Permission Survey",
+            topic=self.topic,
+            owner=self.owner,
+            launch_date=timezone.localdate(),
+            expiration_date=(
+                timezone.localdate() + timedelta(days=7)
+            ),
+        )
+
+        self.question = Question.objects.create(
+            survey=self.survey,
+            text="How useful is this questionnaire?",
+            question_type=Question.TEXT,
+            is_required=True,
+            order=1,
+        )
+
+        self.create_url = reverse(
+            "surveys:question-create",
+            kwargs={"survey_pk": self.survey.pk},
+        )
+
+        self.update_url = reverse(
+            "surveys:question-update",
+            kwargs={"pk": self.question.pk},
+        )
+
+        self.delete_url = reverse(
+            "surveys:question-delete",
+            kwargs={"pk": self.question.pk},
+        )
+
+    def test_anonymous_cannot_manage_questions(self):
+        for url in (
+            self.create_url,
+            self.update_url,
+            self.delete_url,
+        ):
+            with self.subTest(url=url):
+                response = self.client.get(url)
+
+                self.assertRedirects(
+                    response,
+                    f"{reverse('accounts:login')}?next={url}",
+                )
+
+    def test_owner_can_manage_questions(self):
+        self.client.force_login(self.owner)
+
+        for url in (
+            self.create_url,
+            self.update_url,
+            self.delete_url,
+        ):
+            with self.subTest(url=url):
+                response = self.client.get(url)
+
+                self.assertEqual(response.status_code, 200)
+
+    def test_non_owner_cannot_manage_questions(self):
+        self.client.force_login(self.other_user)
+
+        for url in (
+            self.create_url,
+            self.update_url,
+            self.delete_url,
+        ):
+            with self.subTest(url=url):
+                response = self.client.get(url)
+
+                self.assertEqual(response.status_code, 403)
+
+    def test_manager_can_manage_questions(self):
+        self.client.force_login(self.manager)
+
+        for url in (
+            self.create_url,
+            self.update_url,
+            self.delete_url,
+        ):
+            with self.subTest(url=url):
+                response = self.client.get(url)
+
+                self.assertEqual(response.status_code, 200)
+
+    def test_non_owner_cannot_create_question_via_post(self):
+        self.client.force_login(self.other_user)
+
+        initial_count = Question.objects.count()
+
+        response = self.client.post(
+            self.create_url,
+            {
+                "text": "Can I create this question?",
+                "question_type": Question.TEXT,
+                "is_required": True,
+                "order": 2,
+            },
+        )
+
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(
+            Question.objects.count(),
+            initial_count,
+        )
+
+    def test_non_owner_cannot_update_question_via_post(self):
+        self.client.force_login(self.other_user)
+
+        original_text = self.question.text
+
+        response = self.client.post(
+            self.update_url,
+            {
+                "text": "Unauthorized updated question",
+                "question_type": Question.TEXT,
+                "is_required": True,
+                "order": 1,
+            },
+        )
+
+        self.question.refresh_from_db()
+
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(
+            self.question.text,
+            original_text,
+        )
+
+    def test_non_owner_cannot_delete_question_via_post(self):
+        self.client.force_login(self.other_user)
+
+        response = self.client.post(self.delete_url)
+
+        self.assertEqual(response.status_code, 403)
+        self.assertTrue(
+            Question.objects.filter(
+                pk=self.question.pk
+            ).exists()
+        )
+
+    def test_anonymous_cannot_delete_question_via_post(self):
+        response = self.client.post(self.delete_url)
+
+        self.assertRedirects(
+            response,
+            f"{reverse('accounts:login')}?next={self.delete_url}",
+        )
+
+        self.assertTrue(
+            Question.objects.filter(
+                pk=self.question.pk
+            ).exists()
+        )
+

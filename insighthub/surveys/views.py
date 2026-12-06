@@ -1,5 +1,6 @@
 from django.db.models import Model
 from django.views.generic import ListView, CreateView, DetailView, UpdateView, DeleteView
+from .mixins import SurveyOwnerOrManagerMixin, QuestionOwnerOrManagerMixin
 
 from catalogue.models import Topic
 from .models import Survey, Question, Choice
@@ -75,7 +76,7 @@ class SurveyDeleteView(SurveyOwnerOrManagerMixin, DeleteView):
     success_url = reverse_lazy('surveys:survey-list')
 
 
-class QuestionCreateView(CreateView):
+class QuestionCreateView(QuestionOwnerOrManagerMixin, CreateView):
     model = Question
     form_class = QuestionForm
     template_name = 'surveys/question_form.html'
@@ -94,13 +95,13 @@ class QuestionCreateView(CreateView):
     def get_success_url(self):
         return reverse('surveys:survey-detail', kwargs={'pk': self.object.survey.pk})
 
-class QuestionUpdateView(UpdateView):
+class QuestionUpdateView(QuestionOwnerOrManagerMixin, UpdateView):
     model = Question
     form_class = QuestionForm
     template_name = 'surveys/question_form.html'
     success_url = reverse_lazy('surveys:survey-list')
 
-class QuestionDeleteView(DeleteView):
+class QuestionDeleteView(QuestionOwnerOrManagerMixin, DeleteView):
     model = Question
     template_name = 'surveys/question_confirm_delete.html'
     context_object_name = 'question'
