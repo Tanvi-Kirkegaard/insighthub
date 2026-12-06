@@ -38,6 +38,7 @@ PROJECT_APPS = [
     'core',
     'surveys',
     'accounts',
+    'responses'
     ]
 
 INSTALLED_APPS = [
