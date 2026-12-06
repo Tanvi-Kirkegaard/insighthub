@@ -11,11 +11,24 @@
 
 <body>
     <header>
-        <nav>
-            <a href="{% url 'core:home' %}">InsightHub</a>
-            <a href="{% url 'catalogue:topic-list' %}">Topics</a>
-            <a href="{% url 'surveys:survey-list' %}">Surveys</a>
-        </nav>
+    <nav>
+        <a href="{% url 'core:home' %}">InsightHub</a>
+        <a href="{% url 'catalogue:topic-list' %}">Topics</a>
+        <a href="{% url 'surveys:survey-list' %}">Surveys</a>
+
+        {% if user.is_authenticated %}
+            <span>Welcome, {{ user.username }}</span>
+
+            <form method="post" action="{% url 'accounts:logout' %}" class="logout-form">
+                {% csrf_token %}
+                <button type="submit">Log out</button>
+            </form>
+        {% else %}
+
+            <a href="{% url 'accounts:register' %}">Register</a>
+            <a href="{% url 'accounts:login' %}">Log in</a>
+        {% endif %}
+    </nav>
     </header>
 
     <main>

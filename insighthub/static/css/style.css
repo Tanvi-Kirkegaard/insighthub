@@ -133,6 +133,14 @@ nav {
     min-height: 68px;
 }
 
+nav span {
+    display: inline-block;
+    padding: 0.65rem 0.9rem;
+
+    color: #ffffff;
+    font-weight: 600;
+}
+
 nav a {
     display: inline-block;
     padding: 0.65rem 0.9rem;
@@ -156,6 +164,33 @@ nav a:hover {
     text-decoration: none;
 }
 
+nav .logout-form {
+    margin: 0;
+    padding: 0;
+    max-width: none;
+
+    background: transparent;
+    border: none;
+    box-shadow: none;
+}
+
+nav .logout-form button {
+    width: auto;
+    padding: 0.65rem 0.9rem;
+
+    color: #ffffff;
+    background: transparent;
+    border: none;
+    border-radius: 6px;
+
+    font: inherit;
+    font-weight: 600;
+}
+
+nav .logout-form button:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.12);
+}
 
 /* ---------- 6. Main page container ---------- */
 
