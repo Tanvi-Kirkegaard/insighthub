@@ -4,6 +4,7 @@ from unittest.mock import patch
 from django import forms
 from django.core.exceptions import ValidationError
 from django.test import TestCase
+from django.urls import reverse
 from django.utils import timezone
 
 from catalogue.models import Topic
@@ -532,5 +533,90 @@ class SurveySubmissionServiceTests(TestCase):
         self.assertEqual(
             Answer.objects.count(),
             0,
+        )
+
+
+class SurveyParticipationViewTests(TestCase):
+
+    def setUp(self):
+        self.topic = Topic.objects.create(
+            title="Participation Test Topic",
+        )
+
+        self.survey = Survey.objects.create(
+            title="Participation Test Survey",
+            topic=self.topic,
+            launch_date=timezone.localdate(),
+            expiration_date=timezone.localdate() + timedelta(days=7),
+        )
+
+        self.text_question = Question.objects.create(
+            survey=self.survey,
+            text="What did you think about this survey?",
+            question_type=Question.TEXT,
+            is_required=True,
+            order=1,
+        )
+
+        self.participation_url = reverse(
+            "responses:survey-participate",
+            kwargs={"survey_pk": self.survey.pk},
+        )
+
+    def test_participation_view_renders_correct_template(self):
+        response = self.client.get(
+            self.participation_url
+        )
+
+        self.assertEqual(
+            response.status_code,
+            200,
+        )
+
+        self.assertTemplateUsed(
+            response,
+            "responses/survey_participate.html",
+        )
+
+    def test_valid_post_creates_submission_and_redirects(self):
+        response = self.client.post(
+            self.participation_url,
+            data={
+                f"question_{self.text_question.pk}": "Very useful.",
+            },
+        )
+
+        self.assertRedirects(
+            response,
+            reverse(
+                "responses:submission-success",
+                kwargs={"survey_pk": self.survey.pk},
+            ),
+        )
+
+        self.assertEqual(
+            SurveySubmission.objects.count(),
+            1,
+        )
+
+        submission = SurveySubmission.objects.get()
+
+        self.assertEqual(
+            submission.survey,
+            self.survey,
+        )
+
+        self.assertIsNone(
+            submission.respondent,
+        )
+
+        answer = Answer.objects.get(
+            submission=submission,
+            question=self.text_question,
+        )
+
+        self.assertEqual(
+            answer.text_answer,
+            "Very useful.",
         )
 

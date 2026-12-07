@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}
+    Submission Successful | InsightHub
+{% endblock %}
+
+{% block content %}
+
+    <section class="submission-confirmation">
+
+        <h1>Thank you for participating!</h1>
+
+        <p>
+            Your responses to
+            <strong>{{ survey.title }}</strong>
+            have been submitted successfully.
+        </p>
+
+        <p>
+            Thank you for contributing your insights.
+        </p>
+
+        <a
+            class="btn-primary"
+            href="{% url 'surveys:survey-list' %}">
+            Browse more surveys
+        </a>
+
+        <a
+            class="btn-secondary"
+            href="{% url 'core:home' %}">
+            Return to homepage
+        </a>
+
+    </section>
+
+{% endblock %}
+

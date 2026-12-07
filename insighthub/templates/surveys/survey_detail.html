@@ -3,6 +3,7 @@
 {% block title %}{{ survey.title }} | InsightHub{% endblock %}
 
 {% block content %}
+
     <h1>{{ survey.title }}</h1>
 
     <p>{{ survey.description }}</p>
@@ -12,7 +13,7 @@
         {{ survey.topic }}
     </p>
 
-     <p>
+    <p>
         <strong>Launch date:</strong>
         {{ survey.launch_date|date:"d M Y" }}
     </p>
@@ -22,14 +23,29 @@
         {{ survey.expiration_date|date:"d M Y" }}
     </p>
 
-     <p>
+    <p>
         <strong>Created:</strong>
         {{ survey.created_at|date:"d M Y" }}
     </p>
 
+    {% now "Y-m-d" as today %}
+
+    {% with launch=survey.launch_date|date:"Y-m-d" expiration=survey.expiration_date|date:"Y-m-d" %}
+        {% if launch <= today and today <= expiration %}
+            {% if survey.questions.exists %}
+                <a class="btn-primary"
+                   href="{% url 'responses:survey-participate' survey.pk %}">
+                    Take Survey
+                </a>
+            {% endif %}
+        {% endif %}
+    {% endwith %}
+
     <h2>Questions</h2>
 
-    <a href="{% url 'surveys:question-create' survey.pk %}">+ Add question</a>
+    <a href="{% url 'surveys:question-create' survey.pk %}">
+        + Add question
+    </a>
 
     {% for question in survey.questions.all %}
         <article>
@@ -55,13 +71,11 @@
             <a href="{% url 'surveys:question-delete' question.pk %}">
                 Delete question
             </a>
-
         </article>
 
-        {% empty %}
-            <p>No questions have been added yet.</p>
+    {% empty %}
+        <p>No questions have been added yet.</p>
     {% endfor %}
-
 
     <a class="btn-secondary"
        href="{% url 'surveys:survey-update' survey.pk %}">
@@ -69,12 +83,13 @@
     </a>
 
     <a class="btn-danger"
-        href="{% url 'surveys:survey-delete' survey.pk %}">
-            Delete survey
+       href="{% url 'surveys:survey-delete' survey.pk %}">
+        Delete survey
     </a>
 
     <a class="btn-secondary"
        href="{% url 'surveys:survey-list' %}">
-        <- Back to surveys
+        &larr; Back to surveys
     </a>
+
 {% endblock %}

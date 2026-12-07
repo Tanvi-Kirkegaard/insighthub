@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}Take Survey | {{ survey.title }} | InsightHub{% endblock %}
+
+{% block content %}
+
+    <h1>{{ survey.title }}</h1>
+
+    {% if survey.description %}
+        <p>{{ survey.description }}</p>
+    {% endif %}
+
+    <p>
+        Please answer the following questions.
+        Fields marked with * are required.
+    </p>
+
+    <form method="post">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="form-errors" role="alert">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        {% for field in form %}
+            <div class="form-group">
+
+                <label>
+                    {{ field.label }}
+                    {% if field.field.required %}
+                        <span aria-label="Required">*</span>
+                    {% endif %}
+                </label>
+
+                {{ field }}
+
+                {% if field.help_text %}
+                    <p class="help-text">
+                        {{ field.help_text }}
+                    </p>
+                {% endif %}
+
+                {% if field.errors %}
+                    <div class="form-errors" role="alert">
+                        {{ field.errors }}
+                    </div>
+                {% endif %}
+
+            </div>
+        {% endfor %}
+
+        <button type="submit" class="btn-primary">
+            Submit responses
+        </button>
+
+        <a
+            class="btn-secondary"
+            href="{% url 'surveys:survey-detail' survey.pk %}">
+            Cancel
+        </a>
+
+    </form>
+
+{% endblock %}
+
