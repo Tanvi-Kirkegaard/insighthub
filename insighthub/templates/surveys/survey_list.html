@@ -1,76 +1,180 @@
-{% extends 'base.html' %}
+{% extends "base.html" %}
 
 {% block title %}Surveys | InsightHub{% endblock %}
 
 {% block content %}
-    <h1>Surveys</h1>
 
-    <p>
-        <a href="{% url 'surveys:survey-create' %}">+ Create Survey</a>
-    </p>
+<h1>Explore Surveys</h1>
 
-    <form method="get">
-        <div>
-            <label for="topic">Filter by topic:</label>
+<p>
+    Discover research opportunities, explore different
+    topics and contribute your perspective.
+</p>
 
-            <select name="topic" id="topic">
-                <option value ="">All topics</option>
+{% if perms.surveys.add_survey %}
+    <div class="actions">
+        <a href="{% url 'surveys:survey-create' %}"
+           class="btn-primary">
+            + Create Survey
+        </a>
+    </div>
+{% endif %}
 
-                {% for topic in topics %}
-                    <option value="{{ topic.pk }}"
-                        {% if selected_topic == topic.pk|stringformat:"s" %}selected{% endif %}>
+<form method="get" id="survey-filter-form">
 
-                        {{ topic.title }}
+    <div class="filter-search">
 
-                    </option>
-                {% endfor %}
-            </select>
-        </div>
+        <label for="survey-search">
+            Search surveys
+        </label>
 
-        <div>
-            <label for="sort">Sort by:</label>
+        <input
+            type="search"
+            id="survey-search"
+            name="q"
+            value="{{ search_query }}"
+            placeholder="Search by title, topic or keyword..."
+            autocomplete="off"
+        >
 
-            <select name="sort" id="sort">
+    </div>
 
-                <option value ="newest"
-                    {% if selected_sort == "newest" %}selected{% endif %}>
-                    Newest
+    <div class="filter-topic">
+
+        <label for="topic">
+            Filter by topic
+        </label>
+
+        <select name="topic" id="topic">
+
+            <option value="">All topics</option>
+
+            {% for topic in topics %}
+
+                <option value="{{ topic.pk }}"
+                    {% if selected_topic == topic.pk|stringformat:"s" %}
+                        selected
+                    {% endif %}>
+
+                    {{ topic.title }}
+
                 </option>
 
-                <option value ="launch"
-                    {% if selected_sort == "launch" %}selected{% endif %}>
-                    Launch date
-                </option>
+            {% endfor %}
 
-                <option value ="expiration"
-                    {% if selected_sort == "expiration" %}selected{% endif %}>
-                    Expiration date
-                </option>
-            </select>
-        </div>
+        </select>
 
-        <a href="{% url 'surveys:survey-list' %}">Clear filters</a>
-    </form>
+    </div>
 
-    <hr>
+    <div class="filter-sort">
+
+        <label for="sort">
+            Sort by
+        </label>
+
+        <select name="sort" id="sort">
+
+            <option value="newest"
+                {% if selected_sort == "newest" %}selected{% endif %}>
+                Newest first
+            </option>
+
+            <option value="launch"
+                {% if selected_sort == "launch" %}selected{% endif %}>
+                Launch date
+            </option>
+
+            <option value="expiration"
+                {% if selected_sort == "expiration" %}selected{% endif %}>
+                Expiration date
+            </option>
+
+        </select>
+
+    </div>
+
+    <a href="{% url 'surveys:survey-list' %}"
+       class="btn-secondary">
+        Clear Filters
+    </a>
+
+</form>
+
+
+<section class="survey-results">
 
     {% for survey in surveys %}
-        {% include 'partials/survey_card.html' %}
+
+        {% include "partials/survey_card.html" %}
+
     {% empty %}
-        <p>No surveys available yet.</p>
+
+        <div class="empty-state">
+
+            <div class="empty-state-icon" aria-hidden="true">
+                📋
+            </div>
+
+            <h2>No surveys found</h2>
+
+            <p>
+                No surveys match your current search
+                or filtering criteria.
+            </p>
+
+            <p>
+                Try another keyword, select a different
+                topic or clear your filters.
+            </p>
+
+            <a href="{% url 'surveys:survey-list' %}"
+               class="btn-primary">
+                View All Surveys &rarr;
+            </a>
+
+        </div>
+
     {% endfor %}
 
-    <script>
-        const topicSelect = document.getElementById("topic");
-        const sortSelect = document.getElementById("sort");
+</section>
 
-        topicSelect.addEventListener("change", function () {
-            topicSelect.form.submit();
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const form = document.getElementById("survey-filter-form");
+
+        const search = document.getElementById("survey-search");
+        const topic = document.getElementById("topic");
+        const sort = document.getElementById("sort");
+
+        let searchTimer;
+
+        search.addEventListener("input", function () {
+
+            clearTimeout(searchTimer);
+
+            searchTimer = setTimeout(function () {
+                form.requestSubmit();
+            }, 500);
+
         });
 
-        sortSelect.addEventListener("change", function () {
-            sortSelect.form.submit();
+        topic.addEventListener("change", function () {
+
+            clearTimeout(searchTimer);
+            form.requestSubmit();
+
         });
-    </script>
+
+        sort.addEventListener("change", function () {
+
+            clearTimeout(searchTimer);
+            form.requestSubmit();
+
+        });
+
+    });
+</script>
 
 {% endblock %}

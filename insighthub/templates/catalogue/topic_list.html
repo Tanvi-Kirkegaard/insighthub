@@ -3,22 +3,129 @@
 {% block title %}Topics | InsightHub{% endblock %}
 
 {% block content %}
-    <h1>Topics</h1>
 
-    <a href="{% url 'catalogue:topic-create' %}">
-        + Create Topic
+<h1>Explore Research Topics</h1>
+
+<p>
+    Discover research areas and find topics
+    that interest you.
+</p>
+
+{% if perms.catalogue.add_topic %}
+    <div class="actions">
+        <a href="{% url 'catalogue:topic-create' %}"
+           class="btn-primary">
+            + Create Topic
+        </a>
+    </div>
+{% endif %}
+
+<form method="get" id="topic-filter-form">
+
+    <div class="filter-search">
+        <label for="topic-search">Search topics</label>
+
+        <input
+            type="search"
+            id="topic-search"
+            name="q"
+            value="{{ search_query }}"
+            placeholder="Search by name or keyword..."
+            autocomplete="off"
+        >
+    </div>
+
+    <div class="filter-sort">
+        <label for="topic-sort">Sort by</label>
+
+        <select name="sort" id="topic-sort">
+            <option value="newest"
+                {% if selected_sort == "newest" %}selected{% endif %}>
+                Newest first
+            </option>
+
+            <option value="oldest"
+                {% if selected_sort == "oldest" %}selected{% endif %}>
+                Oldest first
+            </option>
+        </select>
+    </div>
+
+    <a href="{% url 'catalogue:topic-list' %}"
+       class="btn-secondary">
+        Clear Filters
     </a>
 
+</form>
+
+<section class="topic-results">
+
     {% for topic in topics %}
-        <article>
+
+        <article class="topic-card">
+
             <h2>
                 <a href="{% url 'catalogue:topic-detail' topic.pk %}">
                     {{ topic.title }}
                 </a>
             </h2>
+
             <p>{{ topic.description }}</p>
+
+            <a href="{% url 'catalogue:topic-detail' topic.pk %}"
+               class="btn-secondary">
+                Explore Topic &rarr;
+            </a>
+
         </article>
+
     {% empty %}
-        <p>No topics are available yet.</p>
+
+        <div class="empty-state">
+
+            <div class="empty-state-icon" aria-hidden="true">
+                📚
+            </div>
+
+            <h2>No topics found</h2>
+
+            <p>
+                No research topics match your search.
+                Try another keyword or clear your filters.
+            </p>
+
+            <a href="{% url 'catalogue:topic-list' %}"
+               class="btn-primary">
+                View All Topics &rarr;
+            </a>
+
+        </div>
+
     {% endfor %}
+
+</section>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const form = document.getElementById("topic-filter-form");
+        const search = document.getElementById("topic-search");
+        const sort = document.getElementById("topic-sort");
+
+        let searchTimer;
+
+        search.addEventListener("input", function () {
+            clearTimeout(searchTimer);
+
+            searchTimer = setTimeout(function () {
+                form.requestSubmit();
+            }, 500);
+        });
+
+        sort.addEventListener("change", function () {
+            clearTimeout(searchTimer);
+            form.requestSubmit();
+        });
+    });
+</script>
+
 {% endblock %}

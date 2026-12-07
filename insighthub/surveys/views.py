@@ -1,4 +1,4 @@
-from django.db.models import Model
+from django.db.models import Model, Q
 from django.views.generic import ListView, CreateView, DetailView, UpdateView, DeleteView
 from .mixins import SurveyOwnerOrManagerMixin, QuestionOwnerOrManagerMixin
 
@@ -12,33 +12,82 @@ from .mixins import SurveyOwnerOrManagerMixin
 
 
 class SurveyListView(ListView):
+    """
+    Display surveys with keyword search,
+    topic filtering and sorting.
+    """
+
     model = Survey
-    template_name = 'surveys/survey_list.html'
-    context_object_name = 'surveys'
+    template_name = "surveys/survey_list.html"
+    context_object_name = "surveys"
 
     def get_queryset(self):
         queryset = super().get_queryset()
 
-        topic = self.request.GET.get('topic')
-        sort = self.request.GET.get('sort')
+        search_query = self.request.GET.get(
+            "q", ""
+        ).strip()
+
+        topic = self.request.GET.get(
+            "topic", ""
+        )
+
+        sort = self.request.GET.get(
+            "sort", "newest"
+        )
+
+        if search_query:
+            queryset = queryset.filter(
+                Q(title__icontains=search_query)
+                | Q(description__icontains=search_query)
+                | Q(topic__title__icontains=search_query)
+            )
 
         if topic:
-            queryset = queryset.filter(topic_id=topic)
+            queryset = queryset.filter(
+                topic_id=topic
+            )
 
         if sort == "launch":
-            queryset = queryset.order_by('launch_date')
+            queryset = queryset.order_by(
+                "launch_date", "pk"
+            )
+
         elif sort == "expiration":
-            queryset = queryset.order_by('expiration_date')
-        elif sort == "newest":
-            queryset = queryset.order_by('-created_at')
+            queryset = queryset.order_by(
+                "expiration_date", "pk"
+            )
+
+        else:
+            queryset = queryset.order_by(
+                "-created_at", "-pk"
+            )
 
         return queryset
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+
         context["topics"] = Topic.objects.all()
-        context["selected_topic"] = self.request.GET.get('topic', '')
-        context["selected_sort"] = self.request.GET.get('sort', '')
+
+        context["search_query"] = self.request.GET.get(
+            "q", ""
+        ).strip()
+
+        context["selected_topic"] = self.request.GET.get(
+            "topic", ""
+        )
+
+        sort = self.request.GET.get(
+            "sort", "newest"
+        )
+
+        context["selected_sort"] = (
+            sort
+            if sort in ("newest", "launch", "expiration")
+            else "newest"
+        )
+
         return context
 
 

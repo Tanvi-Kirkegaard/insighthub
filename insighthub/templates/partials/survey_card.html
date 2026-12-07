@@ -1,37 +1,68 @@
 {% load survey_tags %}
 
-<article>
-    <h2>
+<article class="survey-card">
+
+    {% with status=survey|survey_status %}
+
+        <div class="survey-card-header">
+
+            <span class="survey-badge
+                {% if status == 'Open' %}survey-badge-open
+                {% elif status == 'Upcoming' %}survey-badge-upcoming
+                {% else %}survey-badge-closed{% endif %}">
+
+                <span class="status-dot" aria-hidden="true"></span>
+
+                {{ status }}
+
+            </span>
+
+        </div>
+
+    {% endwith %}
+
+    <h2 class="survey-card-title">
         <a href="{% url 'surveys:survey-detail' survey.pk %}">
             {{ survey.title }}
         </a>
     </h2>
 
-    <p>{{ survey.description|short_description }}</p>
+    <p class="survey-card-description">
+        {{ survey.description|short_description }}
+    </p>
 
-    <p>
-        <strong>Topic:</strong>
+    <div class="survey-card-info">
+
+        <p>
+            <strong>Topic:</strong>
             {{ survey.topic.title }}
-    </p>
+        </p>
 
-    <p>
-        <strong>Created on:</strong>
+        <p>
+            <strong>Created:</strong>
             {{ survey.created_at|date:"d M Y" }}
-    </p>
+        </p>
 
-    <p>
-        <strong>Launch date:</strong>
+        <p>
+            <strong>Opens:</strong>
             {{ survey.launch_date|date:"d M Y" }}
-    </p>
+        </p>
 
-    <p>
-        <strong>Expiration date:</strong>
+        <p>
+            <strong>Closes:</strong>
             {{ survey.expiration_date|date:"d M Y" }}
-    </p>
+        </p>
 
-    <p>
-        <strong>Status:</strong>
-            {{ survey|survey_status}}
-    </p>
+    </div>
+
+    <div class="survey-card-footer">
+
+        <a href="{% url 'surveys:survey-detail' survey.pk %}"
+           class="btn-secondary">
+            View Survey &rarr;
+        </a>
+
+    </div>
 
 </article>
+

@@ -730,3 +730,996 @@ select:focus-visible {
     }
 
 }
+
+/* =========================================
+   InsightHub
+   Visual Refresh V2
+   ========================================= */
+
+
+/* ---------- 1. Refined colour palette ---------- */
+
+:root {
+    --primary: #2563a6;
+    --primary-dark: #163b63;
+    --primary-light: #eaf3fc;
+
+    --accent: #168b91;
+
+    --background: #f4f7fb;
+    --surface: #ffffff;
+    --surface-soft: #edf4f9;
+
+    --text: #253449;
+    --text-soft: #607187;
+    --border: #dce5ee;
+
+    --success: #238466;
+    --danger: #bd4554;
+    --danger-dark: #963240;
+
+    --shadow:
+        0 8px 28px rgba(24, 57, 89, 0.07);
+
+    --radius: 14px;
+}
+
+
+/* ---------- 2. Page background ---------- */
+
+body {
+    background:
+        linear-gradient(
+            145deg,
+            #f0f6fc 0%,
+            #f8fafc 48%,
+            #edf6f6 100%
+        );
+
+    background-attachment: fixed;
+}
+
+
+/* ---------- 3. Typography ---------- */
+
+h1,
+h2,
+h3,
+h4 {
+    letter-spacing: -0.025em;
+}
+
+h1 {
+    font-size: clamp(1.9rem, 4vw, 2.6rem);
+    font-weight: 750;
+}
+
+h2 {
+    font-size: 1.55rem;
+}
+
+main > h1 {
+    position: relative;
+    padding-bottom: 1rem;
+    margin-bottom: 1.8rem;
+}
+
+main > h1::after {
+    content: "";
+
+    position: absolute;
+    left: 0;
+    bottom: 0;
+
+    width: 65px;
+    height: 4px;
+
+    background: linear-gradient(
+        90deg,
+        var(--primary),
+        var(--accent)
+    );
+
+    border-radius: 4px;
+}
+
+
+/* ---------- 4. Elegant navigation ---------- */
+
+header {
+    background: linear-gradient(
+        110deg,
+        #142f50 0%,
+        #1d5275 65%,
+        #176c79 100%
+    );
+
+    border-bottom: 3px solid var(--accent);
+
+    box-shadow:
+        0 4px 18px rgba(18, 48, 77, 0.12);
+}
+
+nav {
+    min-height: 76px;
+}
+
+nav a,
+nav .logout-form button {
+    border-radius: 9px;
+
+    transition:
+        background-color 0.2s ease,
+        transform 0.2s ease;
+}
+
+nav a:hover,
+nav .logout-form button:hover {
+    background-color: rgba(255, 255, 255, 0.15);
+}
+
+nav a:first-child {
+    font-size: 1.4rem;
+    letter-spacing: -0.035em;
+}
+
+
+/* ---------- 5. Modern cards ---------- */
+
+article {
+    padding: 1.8rem;
+
+    background: var(--surface);
+
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+
+    box-shadow: var(--shadow);
+
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease,
+        border-color 0.25s ease;
+}
+
+article:hover {
+    transform: translateY(-3px);
+
+    border-color: #bdd6e5;
+
+    box-shadow:
+        0 14px 34px rgba(24, 57, 89, 0.11);
+}
+
+article h2,
+article h3 {
+    color: var(--primary-dark);
+}
+
+
+/* ---------- 6. Improved forms ---------- */
+
+form {
+    border-radius: var(--radius);
+
+    border: 1px solid var(--border);
+
+    box-shadow:
+        0 8px 30px rgba(24, 57, 89, 0.06);
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]),
+textarea,
+select {
+    border-radius: 9px;
+
+    border: 1px solid #c9d6e2;
+
+    background-color: #fbfdff;
+
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        background-color 0.2s ease;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):focus,
+textarea:focus,
+select:focus {
+    background-color: #ffffff;
+
+    border-color: var(--primary);
+
+    box-shadow:
+        0 0 0 4px rgba(37, 99, 166, 0.12);
+}
+
+label {
+    color: #30445b;
+}
+
+
+/* ---------- 7. Beautiful primary buttons ---------- */
+
+.btn-primary,
+button:not(.btn-danger):not(.btn-secondary),
+input[type="submit"] {
+    background: linear-gradient(
+        135deg,
+        #2563a6,
+        #168b91
+    );
+
+    border: 1px solid transparent;
+
+    border-radius: 9px;
+
+    box-shadow:
+        0 4px 12px rgba(37, 99, 166, 0.16);
+
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease,
+        filter 0.2s ease;
+}
+
+.btn-primary:hover,
+button:not(.btn-danger):not(.btn-secondary):hover,
+input[type="submit"]:hover {
+    background: linear-gradient(
+        135deg,
+        #1d518b,
+        #11757b
+    );
+
+    border-color: transparent;
+
+    filter: brightness(1.03);
+
+    transform: translateY(-2px);
+
+    box-shadow:
+        0 7px 18px rgba(37, 99, 166, 0.22);
+}
+
+
+/* ---------- 8. Secondary buttons ---------- */
+
+.btn-secondary {
+    border-radius: 9px;
+
+    background: #f5f9fd;
+
+    border: 1px solid #cbdce9;
+}
+
+.btn-secondary:hover {
+    background: #e8f2fb;
+
+    border-color: var(--primary);
+}
+
+
+/* ---------- 9. Destructive buttons ---------- */
+
+.btn-danger,
+form[action*="delete"] button,
+form[action*="delete"] input[type="submit"] {
+    background: var(--danger);
+
+    border-color: var(--danger);
+
+    border-radius: 9px;
+}
+
+.btn-danger:hover,
+form[action*="delete"] button:hover,
+form[action*="delete"] input[type="submit"]:hover {
+    background: var(--danger-dark);
+
+    border-color: var(--danger-dark);
+}
+
+
+/* ---------- 10. Filter panels ---------- */
+
+form[method="get"] {
+    background: linear-gradient(
+        135deg,
+        #edf5fc,
+        #eef8f7
+    );
+
+    border: 1px solid #d6e6ed;
+
+    border-radius: 14px;
+
+    padding: 1.4rem;
+}
+
+
+/* ---------- 11. Footer ---------- */
+
+footer {
+    background: linear-gradient(
+        110deg,
+        #142f50,
+        #1b4b67
+    );
+
+    border-top: 3px solid var(--accent);
+}
+
+
+/* ---------- 12. Accessibility ---------- */
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+    outline: 3px solid #20a3b0;
+    outline-offset: 3px;
+}
+
+
+/* ---------- 13. Respect reduced motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
+}
+
+
+/* ---------- 14. Mobile refinements ---------- */
+
+@media (max-width: 700px) {
+
+    article {
+        padding: 1.25rem;
+    }
+
+    nav {
+        min-height: auto;
+    }
+
+    main {
+        padding-top: 2rem;
+    }
+
+    form {
+        padding: 1.25rem;
+    }
+}
+
+/* =========================================
+   InsightHub V3
+   Ribbon navigation and polished controls
+   ========================================= */
+
+
+/* ---------- Navigation ribbon ---------- */
+
+header {
+    position: relative;
+}
+
+header::after {
+    content: "";
+
+    position: absolute;
+    bottom: -5px;
+    left: 0;
+
+    width: 100%;
+    height: 5px;
+
+    background: linear-gradient(
+        90deg,
+        #2563a6 0%,
+        #20a6ad 35%,
+        #75c9bc 65%,
+        #2563a6 100%
+    );
+}
+
+
+/* ---------- Navigation pills ---------- */
+
+nav a:not(:first-child) {
+    padding: 0.6rem 1rem;
+
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 999px;
+
+    background: rgba(255, 255, 255, 0.08);
+
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        transform 0.2s ease;
+}
+
+nav a:not(:first-child):hover {
+    background: rgba(255, 255, 255, 0.2);
+
+    border-color: rgba(255, 255, 255, 0.35);
+
+    transform: translateY(-2px);
+}
+
+
+/* ---------- Action button group ---------- */
+
+.actions {
+    padding: 1rem;
+
+    background: rgba(255, 255, 255, 0.65);
+
+    border: 1px solid var(--border);
+    border-radius: 14px;
+}
+
+
+/* ---------- Pill-shaped action buttons ---------- */
+
+.actions .btn-primary,
+.actions .btn-secondary,
+.actions .btn-danger {
+    border-radius: 999px;
+
+    padding: 0.75rem 1.35rem;
+
+    font-size: 0.95rem;
+    font-weight: 650;
+}
+
+
+/* ---------- Card accent ---------- */
+
+article {
+    position: relative;
+    overflow: hidden;
+}
+
+article::before {
+    content: "";
+
+    position: absolute;
+    top: 0;
+    left: 0;
+
+    width: 5px;
+    height: 100%;
+
+    background: linear-gradient(
+        180deg,
+        var(--primary),
+        var(--accent)
+    );
+}
+
+
+/* ---------- Small decorative badges ---------- */
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+
+    padding: 0.3rem 0.75rem;
+
+    border-radius: 999px;
+
+    font-size: 0.8rem;
+    font-weight: 700;
+
+    background: var(--primary-light);
+    color: var(--primary-dark);
+}
+
+
+/* ---------- Responsive navigation ---------- */
+
+@media (max-width: 700px) {
+
+    nav a:not(:first-child) {
+        padding: 0.5rem 0.8rem;
+        font-size: 0.9rem;
+    }
+
+    .actions {
+        padding: 0.75rem;
+    }
+}
+
+/* =========================================
+   InsightHub V4
+   Homepage hero and feature cards
+   ========================================= */
+
+.home-hero {
+    padding: 3rem 2.5rem;
+    margin-bottom: 3rem;
+
+    background: linear-gradient(
+        135deg,
+        #ffffff,
+        #eaf4fb,
+        #e8f7f5
+    );
+
+    border: 1px solid var(--border);
+    border-radius: 22px;
+
+    box-shadow: var(--shadow);
+}
+
+.home-hero h1 {
+    margin-top: 1.2rem;
+    margin-bottom: 1rem;
+}
+
+.home-intro {
+    max-width: 650px;
+
+    font-size: 1.15rem;
+    line-height: 1.8;
+
+    color: var(--text-soft);
+}
+
+.home-ribbon {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+
+    margin-top: 2rem;
+}
+
+.home-ribbon a {
+    padding: 0.9rem 1.5rem;
+    border-radius: 999px;
+}
+
+.home-features {
+    margin-top: 2rem;
+}
+
+.home-features h2 {
+    margin-bottom: 1.5rem;
+}
+
+.home-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(3, minmax(0, 1fr));
+
+    gap: 1.5rem;
+}
+
+.home-card {
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+    padding: 2rem;
+}
+
+.home-card p {
+    flex-grow: 1;
+    color: var(--text-soft);
+}
+
+.home-card .btn-primary,
+.home-card .btn-secondary {
+    align-self: flex-start;
+}
+
+.home-icon {
+    display: inline-flex;
+
+    align-items: center;
+    justify-content: center;
+
+    width: 60px;
+    height: 60px;
+
+    margin-bottom: 1.3rem;
+
+    font-size: 1.8rem;
+
+    background: var(--primary-light);
+    border-radius: 16px;
+}
+
+.home-note {
+    font-size: 0.9rem;
+    font-style: italic;
+}
+
+@media (max-width: 850px) {
+
+    .home-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .home-hero {
+        padding: 2rem 1.5rem;
+    }
+}
+
+@media (max-width: 420px) {
+
+    .home-ribbon {
+        flex-direction: column;
+    }
+
+    .home-ribbon a {
+        width: 100%;
+        text-align: center;
+    }
+
+    .home-card {
+        padding: 1.5rem;
+    }
+
+    .home-card .btn-primary,
+    .home-card .btn-secondary {
+        width: 100%;
+        text-align: center;
+    }
+}
+
+/* =========================================
+   InsightHub V5
+   Survey cards and status badges
+   ========================================= */
+
+
+/* ---------- Survey card ---------- */
+
+.survey-card {
+    padding: 1.8rem;
+
+    border-radius: 16px;
+
+    background: #ffffff;
+
+    border: 1px solid var(--border);
+
+    box-shadow: var(--shadow);
+}
+
+
+/* ---------- Card header ---------- */
+
+.survey-card-header {
+    display: flex;
+    justify-content: flex-end;
+
+    margin-bottom: 1rem;
+}
+
+
+/* ---------- Status badges ---------- */
+
+.survey-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+
+    padding: 0.4rem 0.85rem;
+
+    border-radius: 999px;
+
+    font-size: 0.8rem;
+    font-weight: 700;
+
+    letter-spacing: 0.02em;
+}
+
+
+/* Open */
+
+.survey-badge-open {
+    color: #176348;
+    background: #e0f5e9;
+    border: 1px solid #a8dec0;
+}
+
+
+/* Upcoming */
+
+.survey-badge-upcoming {
+    color: #245b9b;
+    background: #e6f0ff;
+    border: 1px solid #b7d2f5;
+}
+
+
+/* Closed */
+
+.survey-badge-closed {
+    color: #586574;
+    background: #edf0f3;
+    border: 1px solid #d4dce3;
+}
+
+
+/* ---------- Status indicator ---------- */
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+
+    border-radius: 50%;
+
+    background: currentColor;
+}
+
+
+/* ---------- Survey title ---------- */
+
+.survey-card-title {
+    margin-bottom: 0.75rem;
+
+    font-size: 1.4rem;
+}
+
+.survey-card-title a {
+    color: var(--primary-dark);
+}
+
+.survey-card-title a:hover {
+    color: var(--accent);
+}
+
+
+/* ---------- Description ---------- */
+
+.survey-card-description {
+    margin-bottom: 1.5rem;
+
+    color: var(--text-soft);
+    line-height: 1.7;
+}
+
+
+/* ---------- Survey information ---------- */
+
+.survey-card-info {
+    padding: 1rem 1.2rem;
+
+    background: var(--surface-soft);
+
+    border-radius: 10px;
+}
+
+.survey-card-info p {
+    margin-bottom: 0.45rem;
+
+    font-size: 0.92rem;
+}
+
+.survey-card-info p:last-child {
+    margin-bottom: 0;
+}
+
+
+/* ---------- Card footer ---------- */
+
+.survey-card-footer {
+    display: flex;
+    justify-content: flex-end;
+
+    margin-top: 1.5rem;
+}
+
+
+/* ---------- Mobile ---------- */
+
+@media (max-width: 420px) {
+
+    .survey-card {
+        padding: 1.25rem;
+    }
+
+    .survey-card-footer .btn-secondary {
+        width: 100%;
+        text-align: center;
+    }
+}
+
+/* =========================================
+   InsightHub V6
+   Beautiful empty states
+   ========================================= */
+
+.empty-state {
+    max-width: 760px;
+
+    margin: 3rem auto;
+    padding: 3.5rem 2rem;
+
+    text-align: center;
+
+    background: linear-gradient(
+        135deg,
+        #ffffff,
+        #edf6fc,
+        #eef9f6
+    );
+
+    border: 1px solid var(--border);
+    border-radius: 22px;
+
+    box-shadow: var(--shadow);
+}
+
+.empty-state-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 90px;
+    height: 90px;
+
+    margin: 0 auto 1.5rem;
+
+    font-size: 2.8rem;
+
+    background: var(--primary-light);
+    border-radius: 24px;
+}
+
+.empty-state h2 {
+    margin-bottom: 1rem;
+
+    font-size: 1.7rem;
+    color: var(--primary-dark);
+}
+
+.empty-state p {
+    max-width: 480px;
+
+    margin: 0 auto 1rem;
+
+    color: var(--text-soft);
+    line-height: 1.8;
+}
+
+.empty-state .btn-primary {
+    display: inline-block;
+    margin-top: 1.5rem;
+
+    padding: 0.9rem 1.5rem;
+    border-radius: 999px;
+}
+
+@media (max-width: 700px) {
+
+    .empty-state {
+        padding: 2rem 1.25rem;
+        margin: 2rem auto;
+    }
+
+    .empty-state-icon {
+        width: 70px;
+        height: 70px;
+        font-size: 2rem;
+    }
+}
+
+/* =========================================
+   InsightHub V7
+   Searchable catalogue
+   ========================================= */
+
+.filter-search {
+    flex: 2 1 280px;
+}
+
+.filter-sort {
+    flex: 1 1 180px;
+}
+
+#topic-filter-form {
+    align-items: flex-end;
+}
+
+#topic-filter-form .btn-secondary {
+    margin: 0;
+    white-space: nowrap;
+}
+
+.topic-results {
+    margin-top: 2rem;
+}
+
+.topic-card {
+    padding: 1.8rem;
+}
+
+.topic-card h2 {
+    margin-bottom: 0.8rem;
+}
+
+.topic-card p {
+    color: var(--text-soft);
+    margin-bottom: 1.5rem;
+}
+
+.topic-card .btn-secondary {
+    display: inline-block;
+}
+
+@media (max-width: 700px) {
+    #topic-filter-form {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .filter-search,
+    .filter-sort {
+        flex: 1 1 auto;
+        width: 100%;
+    }
+}
+
+/* =========================================
+   InsightHub V8
+   Survey catalogue filters
+   ========================================= */
+
+#survey-filter-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 1rem;
+}
+
+#survey-filter-form .filter-search {
+    flex: 2 1 260px;
+}
+
+#survey-filter-form .filter-topic,
+#survey-filter-form .filter-sort {
+    flex: 1 1 170px;
+}
+
+#survey-filter-form .btn-secondary {
+    margin: 0;
+    white-space: nowrap;
+}
+
+.survey-results {
+    margin-top: 2rem;
+}
+
+@media (max-width: 700px) {
+
+    #survey-filter-form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    #survey-filter-form .filter-search,
+    #survey-filter-form .filter-topic,
+    #survey-filter-form .filter-sort {
+        flex: 1 1 auto;
+        width: 100%;
+    }
+
+    #survey-filter-form .btn-secondary {
+        text-align: center;
+    }
+}
+
+

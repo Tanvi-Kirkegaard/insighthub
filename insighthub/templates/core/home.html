@@ -1,13 +1,120 @@
-{%  extends "base.html" %}
+{% extends "base.html" %}
 
 {% block title %}Home | InsightHub{% endblock %}
 
 {% block content %}
+
+<section class="home-hero">
+
+    <span class="badge">Explore • Discover • Contribute</span>
+
     <h1>Welcome to InsightHub</h1>
-    <p>Explore structured topics and contribute to meaningful insights.
-        Create your own customised surveys for your target audience.
+
+    <p class="home-intro">
+        Your space for exploring research topics,
+        discovering surveys and contributing to
+        meaningful insights.
     </p>
 
-    <a class="btn-primary" href="{% url 'catalogue:topic-list' %}">
-        -> Browse Topics</a>
+    <div class="home-ribbon">
+
+        <a href="{% url 'catalogue:topic-list' %}"
+           class="btn-primary">
+            Explore Research Topics &rarr;
+        </a>
+
+        <a href="{% url 'surveys:survey-list' %}"
+           class="btn-secondary">
+            Browse Available Surveys &rarr;
+        </a>
+
+    </div>
+
+</section>
+
+
+<section class="home-features">
+
+    <h2>What would you like to do?</h2>
+
+    <div class="home-grid">
+
+        <article class="home-card">
+
+            <span class="home-icon" aria-hidden="true">📚</span>
+
+            <h3>Explore Research Topics</h3>
+
+            <p>
+                Discover research areas and explore
+                the topics that interest you.
+            </p>
+
+            <a href="{% url 'catalogue:topic-list' %}"
+               class="btn-secondary">
+                Explore Topics &rarr;
+            </a>
+
+        </article>
+
+
+        <article class="home-card">
+
+            <span class="home-icon" aria-hidden="true">📋</span>
+
+            <h3>Discover Surveys</h3>
+
+            <p>
+                Browse surveys, share your perspective
+                and contribute to ongoing research.
+            </p>
+
+            <a href="{% url 'surveys:survey-list' %}"
+               class="btn-primary">
+                Browse Surveys &rarr;
+            </a>
+
+        </article>
+
+
+        <article class="home-card">
+
+            <span class="home-icon" aria-hidden="true">✨</span>
+
+            {% if user.is_authenticated %}
+
+                <h3>Create Your Survey</h3>
+
+                <p>
+                    Design questionnaires, collect
+                    responses and develop new insights.
+                </p>
+
+                <a href="{% url 'surveys:survey-create' %}"
+                   class="btn-primary">
+                    Create Survey &rarr;
+                </a>
+
+            {% else %}
+
+                <h3>Join InsightHub</h3>
+
+                <p>
+                    Create an account to explore
+                    additional collaboration features.
+                </p>
+
+                <p class="home-note">
+                    Registration and login are available
+                    through the navigation menu.
+                </p>
+
+            {% endif %}
+
+        </article>
+
+    </div>
+
+</section>
+
 {% endblock %}

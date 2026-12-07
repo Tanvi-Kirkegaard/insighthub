@@ -1,29 +1,85 @@
 {% extends "base.html" %}
 
-{% block title %}{{ topic.name }} | InsightHub{% endblock %}
+{% block title %}{{ topic.title }} | InsightHub{% endblock %}
 
 {% block content %}
-    <article>
-        <h1>{{ topic.title }}</h1>
-        <p>{{ topic.description }}</p>
-        <p>Created: {{ topic.created_at|date:"d M Y" }}</p>
-    </article>
+
+<article>
+
+    <h1>{{ topic.title }}</h1>
+
+    <p>{{ topic.description }}</p>
+
+    <p>
+        <strong>Created:</strong>
+        {{ topic.created_at|date:"d M Y" }}
+    </p>
+
+</article>
+
+
+{% if user.is_authenticated %}
 
     <div class="actions">
+
         <a class="btn-secondary"
-            href="{% url 'catalogue:topic-update' topic.pk %}">
-                Edit Topic
+           href="{% url 'catalogue:topic-update' topic.pk %}">
+            Edit Topic
         </a>
 
         <a class="btn-danger"
            href="{% url 'catalogue:topic-delete' topic.pk %}">
-                Delete Topic
+            Delete Topic
         </a>
 
-        <a class="btn-secondary"
-            href="{% url 'catalogue:topic-list' %}">
-            <- Back to topics
-        </a>
     </div>
 
+{% endif %}
+
+
+<section class="topic-surveys">
+
+    <h2>Surveys about this topic</h2>
+
+    {% for survey in topic.surveys.all %}
+
+        {% include "partials/survey_card.html" %}
+
+    {% empty %}
+
+        <div class="empty-state">
+
+            <div class="empty-state-icon" aria-hidden="true">
+                📋
+            </div>
+
+            <h3>No surveys yet</h3>
+
+            <p>
+                There are currently no surveys
+                associated with this research topic.
+            </p>
+
+            <a href="{% url 'surveys:survey-list' %}"
+               class="btn-primary">
+                Explore All Surveys &rarr;
+            </a>
+
+        </div>
+
+    {% endfor %}
+
+</section>
+
+
+<div class="actions">
+
+    <a class="btn-secondary"
+       href="{% url 'catalogue:topic-list' %}">
+        &larr; Back to Topics
+    </a>
+
+</div>
+
 {% endblock %}
+
