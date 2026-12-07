@@ -13,5 +13,6 @@ urlpatterns = [
     path("surveys/", include("surveys.urls")),
     path("accounts/", include("accounts.urls")),
     path("responses/", include("responses.urls")),
+    path("api/v1/", include("api.urls")),
 ]
 
