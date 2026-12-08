@@ -22,7 +22,7 @@ class SurveyViewTests(TestCase):
             password="StrongTestPassword123!",
         )
 
-        contributor_group = Group.objects.create(
+        contributor_group, _ = Group.objects.get_or_create(
             name="Survey Contributors"
         )
 
@@ -47,8 +47,8 @@ class SurveyViewTests(TestCase):
             description="This is a test survey.",
             topic=self.topic,
             owner=self.user,
-            launch_date=timezone.localdate(),
-            expiration_date=timezone.localdate() + timedelta(days=7)
+            launch_date=timezone.localdate() + timedelta(days=1),
+            expiration_date=timezone.localdate() + timedelta(days=8),
         )
 
     def test_survey_list_displays_specific_survey(self):
@@ -308,8 +308,8 @@ class QuestionViewTests(TestCase):
             description='Test Survey Description',
             topic=self.topic,
             owner=self.user,
-            launch_date=date.today(),
-            expiration_date=date.today() + timedelta(days=7),
+            launch_date=timezone.localdate() + timedelta(days=1),
+            expiration_date=timezone.localdate() + timedelta(days=8),
         )
 
         self.client.force_login(self.user)
@@ -550,7 +550,7 @@ class SurveyPermissionTests(TestCase):
             password="StrongTestPassword123!",
         )
 
-        manager_group = Group.objects.create(
+        manager_group, _ = Group.objects.get_or_create(
             name="Survey Managers"
         )
         self.manager.groups.add(manager_group)
@@ -637,6 +637,30 @@ class SurveyPermissionTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
 
+    def test_launched_survey_cannot_change_title_via_post(self):
+        self.survey.launch_date = timezone.localdate()
+        self.survey.save(update_fields=["launch_date"])
+
+        self.client.force_login(self.owner)
+
+        original_title = self.survey.title
+
+        response = self.client.post(
+            self.edit_url,
+            {
+                "title": "Unauthorized Title Change",
+                "description": self.survey.description,
+                "topic": self.topic.pk,
+                "launch_date": self.survey.launch_date,
+                "expiration_date": self.survey.expiration_date,
+            },
+        )
+
+        self.survey.refresh_from_db()
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(self.survey.title, original_title)
+
 
 class QuestionPermissionTests(TestCase):
 
@@ -661,7 +685,7 @@ class QuestionPermissionTests(TestCase):
             password="StrongTestPassword123!",
         )
 
-        manager_group = Group.objects.create(
+        manager_group, _ = Group.objects.get_or_create(
             name="Survey Managers"
         )
         self.manager.groups.add(manager_group)
@@ -674,10 +698,8 @@ class QuestionPermissionTests(TestCase):
             title="Question Permission Survey",
             topic=self.topic,
             owner=self.owner,
-            launch_date=timezone.localdate(),
-            expiration_date=(
-                timezone.localdate() + timedelta(days=7)
-            ),
+            launch_date=timezone.localdate() + timedelta(days=1),
+            expiration_date=(timezone.localdate() + timedelta(days=8)),
         )
 
         self.survey.collaborators.add(self.collaborator)
@@ -868,3 +890,67 @@ class QuestionPermissionTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 403)
+
+    def test_launched_survey_blocks_question_creation(self):
+        self.survey.launch_date = timezone.localdate()
+        self.survey.save(update_fields=["launch_date"])
+
+        self.client.force_login(self.owner)
+
+        initial_count = Question.objects.count()
+
+        response = self.client.post(
+            self.create_url,
+            {
+                "text": "Can this question be added after launch?",
+                "question_type": Question.TEXT,
+                "is_required": True,
+                "order": 2,
+            },
+        )
+
+        self.assertEqual(response.status_code, 403)
+
+        self.assertEqual(
+            Question.objects.count(),
+            initial_count,
+        )
+
+    def test_launched_survey_blocks_question_update(self):
+        self.survey.launch_date = timezone.localdate()
+        self.survey.save(update_fields=["launch_date"])
+
+        self.client.force_login(self.owner)
+
+        original_text = self.question.text
+
+        response = self.client.post(
+            self.update_url,
+            {
+                "text": "This question should not be updated.",
+                "question_type": Question.TEXT,
+                "is_required": True,
+                "order": 1,
+            },
+        )
+
+        self.question.refresh_from_db()
+
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(self.question.text, original_text)
+
+    def test_launched_survey_blocks_question_deletion(self):
+        self.survey.launch_date = timezone.localdate()
+        self.survey.save(update_fields=["launch_date"])
+
+        self.client.force_login(self.owner)
+
+        response = self.client.post(self.delete_url)
+
+        self.assertEqual(response.status_code, 403)
+
+        self.assertTrue(
+            Question.objects.filter(
+                pk=self.question.pk
+            ).exists()
+        )

@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+
 {% block title %}
     {% if object %}
         Edit Question | InsightHub
@@ -8,6 +9,7 @@
 {% endblock %}
 
 {% block content %}
+
     {% if object %}
         <h1>Edit Question</h1>
     {% else %}
@@ -16,16 +18,27 @@
 
     <form method="post">
         {% csrf_token %}
+
         {{ form.as_p }}
 
-    <p>
-        Need another answer choice?
-        <a href="{% url 'surveys:choice-create' %}">Create one here</a>
-    </p>
+        <p>
+            Need another answer choice?
 
-    <p>
-        Create reusable answer options for single-choice and multiple-choice questions.
-    </p>
+            {% if view.kwargs.survey_pk %}
+                <a href="{% url 'surveys:choice-create' %}?survey_pk={{ view.kwargs.survey_pk }}">
+                    Create one here
+                </a>
+            {% else %}
+                <a href="{% url 'surveys:choice-create' %}">
+                    Create one here
+                </a>
+            {% endif %}
+        </p>
+
+        <p>
+            Create reusable answer options for
+            single-choice and multiple-choice questions.
+        </p>
 
         <button type="submit">
             {% if object %}
@@ -34,9 +47,13 @@
                 Create question
             {% endif %}
         </button>
+
     </form>
+
     <p>
         <a href="{% url 'surveys:survey-list' %}">
             Cancel
         </a>
+    </p>
+
 {% endblock %}

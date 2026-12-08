@@ -1,6 +1,7 @@
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import PermissionDenied
 from django.shortcuts import get_object_or_404
+from django.utils import timezone
 
 from .models import Survey
 
@@ -64,5 +65,10 @@ class QuestionOwnerOrManagerMixin(LoginRequiredMixin):
             or request.user.is_superuser
         ):
             raise PermissionDenied
+
+        if survey.launch_date <= timezone.localdate():
+            raise PermissionDenied(
+                "Questions cannot be modified after the survey has launched."
+            )
 
         return super().dispatch(request, *args, **kwargs)

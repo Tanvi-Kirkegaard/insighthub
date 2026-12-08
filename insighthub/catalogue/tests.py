@@ -20,7 +20,7 @@ class TopicViewTests(TestCase):
             password="StrongTestPassword123!",
         )
 
-        manager_group = Group.objects.create(
+        manager_group, _ = Group.objects.get_or_create(
             name="Survey Managers"
         )
 
@@ -232,7 +232,7 @@ class TopicPermissionTests(TestCase):
             password="StrongTestPassword123!",
         )
 
-        manager_group = Group.objects.create(
+        manager_group, _ = Group.objects.get_or_create(
             name="Survey Managers"
         )
 

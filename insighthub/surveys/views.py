@@ -9,6 +9,7 @@ from django.urls import reverse_lazy, reverse
 from django.shortcuts import get_object_or_404
 from django.contrib.auth.mixins import (LoginRequiredMixin, PermissionRequiredMixin)
 from .mixins import SurveyOwnerOrManagerMixin
+from django.utils import timezone
 
 
 class SurveyListView(ListView):
@@ -115,8 +116,18 @@ class SurveyDetailView(DetailView):
 class SurveyUpdateView(SurveyOwnerOrManagerMixin, UpdateView):
     model = Survey
     form_class = SurveyForm
-    template_name = 'surveys/survey_form.html'
-    success_url = reverse_lazy('surveys:survey-list')
+    template_name = "surveys/survey_form.html"
+    success_url = reverse_lazy("surveys:survey-list")
+
+    def get_form(self, form_class=None):
+        form = super().get_form(form_class)
+
+        if self.object.launch_date <= timezone.localdate():
+            for field_name in form.fields:
+                if field_name != "expiration_date":
+                    form.fields[field_name].disabled = True
+
+        return form
 
 class SurveyDeleteView(SurveyOwnerOrManagerMixin, DeleteView):
     model = Survey
@@ -161,5 +172,19 @@ class ChoiceCreateView(CreateView):
     model = Choice
     form_class = ChoiceForm
     template_name = "surveys/choice_form.html"
-    success_url = reverse_lazy('surveys:survey-list')
+    success_url = reverse_lazy("surveys:survey-list")
+
+    def get_success_url(self):
+        survey_pk = self.request.GET.get("survey_pk", "")
+
+        if (
+            survey_pk.isdecimal()
+            and Survey.objects.filter(pk=survey_pk).exists()
+        ):
+            return reverse(
+                "surveys:question-create",
+                kwargs={"survey_pk": int(survey_pk)},
+            )
+
+        return super().get_success_url()
 
